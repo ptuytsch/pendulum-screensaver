@@ -77,17 +77,18 @@ void trail_draw(struct trail * trail)
     // Draw the trail
     for (int i = 0; i < trail->count - 1; i++) {
         float alpha = (float)(i + 1) / trail->count; // Gradual fade effect
-        float segmentHue = fmodf(trail->hue + (float)i / trail->count, 1.0f); // Vary hue along trail
-        Color trailColor = Fade(ColorFromHue(segmentHue), alpha);
-        // DrawLineV(trail->position[i], trail->position[i + 1], trailColor);
-        DrawLineEx(trail->position[i], trail->position[i + 1], i * 0.1, trailColor);
+        // float segmentHue = fmodf(trail->hue + (float)i / trail->count, 1.0f); // Vary hue along trail
+        float hue = trail->hue;
+        Color trailColor = Fade(ColorFromHue(hue), alpha);
+        DrawLineV(trail->position[i], trail->position[i + 1], trailColor);
+        // DrawLineEx(trail->position[i], trail->position[i + 1], i * 0.1, trailColor);
     }
 }
 
 // pendulum
 // -------------------------------------------------------------------------
 #define G 9.8  // gravitational constant
-#define TIME_STEP 0.2
+#define TIME_STEP 0.1
 struct pendulum {
     double m1, m2;        // masses
     double l1, l2;        // lengths
@@ -182,11 +183,12 @@ void pendulum_draw(struct pendulum *p)
 // Grahpics
 //-------------------------------------------------------
 
-#define NUMBER_OF_ENTITIES 20
+#define NUMBER_OF_ENTITIES 2000
 #define PENDULUM_MASS_1 10
 #define PENDULUM_MASS_2 10
 #define PENDULUM_LEN_FACTOR 1
-#define PENDULUM_DIFFERENCE 0.01
+#define PENDULUM_DIFFERENCE 0.00001
+// #define PENDULUM_DIFFERENT_LENGTH
 
 struct entity {
     struct pendulum p;
@@ -203,8 +205,10 @@ void setup_pendulums(int pendulum_size, int start_angle_1, int start_angle_2)
 
     for (int i = 0; i < NUMBER_OF_ENTITIES; i++)
     {
+        #ifdef PENDULUM_DIFFERENT_LENGTH
         pendulum_size_1 = pendulum_size_1 * 0.99;
         pendulum_size_2 = pendulum_size_2 * 0.99;
+        #endif
 
         entities[i].p = (struct pendulum){
             PENDULUM_MASS_1, PENDULUM_MASS_2, // masses
@@ -212,6 +216,8 @@ void setup_pendulums(int pendulum_size, int start_angle_1, int start_angle_2)
             ((start_angle_1 - i * PENDULUM_DIFFERENCE) * 2 * PI / 360), 0,
             ((start_angle_2 - i * PENDULUM_DIFFERENCE) * 2 * PI / 360), 0,
         };
+
+        entities[i].t.hue = (2 * (i - (NUMBER_OF_ENTITIES / 2) / NUMBER_OF_ENTITIES));
     }
 
 }
