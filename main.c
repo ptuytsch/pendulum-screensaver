@@ -3,6 +3,7 @@
 #include "raymath.h"
 #include "math.h"
 #include "string.h"
+#include <stdlib.h>
 
 //------------------------------------------------------------------------------------
 // Program main entry point
@@ -78,7 +79,8 @@ void trail_draw(struct trail * trail)
         float alpha = (float)(i + 1) / trail->count; // Gradual fade effect
         float segmentHue = fmodf(trail->hue + (float)i / trail->count, 1.0f); // Vary hue along trail
         Color trailColor = Fade(ColorFromHue(segmentHue), alpha);
-        DrawLineV(trail->position[i], trail->position[i + 1], trailColor);
+        // DrawLineV(trail->position[i], trail->position[i + 1], trailColor);
+        DrawLineEx(trail->position[i], trail->position[i + 1], i * 0.1, trailColor);
     }
 }
 
@@ -166,13 +168,13 @@ void pendulum_draw(struct pendulum *p)
     int x1 = (int)(p->l1 * sin(p->theta1)) + center.x;
     int y1 = (int)(p->l1 * cos(p->theta1)) + center.y;
     Vector2 first = {x1, y1};
-    DrawLineV(center, first, GREEN);
+    DrawLineV(center, first, WHITE);
     DrawCircleV(first, 5, MAROON);
 
     int x2 = (int)(p->l2 * sin(p->theta2)) + first.x;
     int y2 = (int)(p->l2 * cos(p->theta2)) + first.y;
     Vector2 second = {x2, y2};
-    DrawLineV(first, second, GREEN);
+    DrawLineV(first, second, WHITE);
     DrawCircleV(second, 5, MAROON);
 }
 
@@ -184,7 +186,7 @@ void pendulum_draw(struct pendulum *p)
 #define PENDULUM_MASS_1 10
 #define PENDULUM_MASS_2 10
 #define PENDULUM_LEN_FACTOR 1
-#define PENDULUM_DIFFERENCE 0.1
+#define PENDULUM_DIFFERENCE 0.01
 
 struct entity {
     struct pendulum p;
@@ -194,17 +196,21 @@ struct entity {
 
 struct entity entities[NUMBER_OF_ENTITIES];
 
-void setup_pendulums(int pendulum_size)
+void setup_pendulums(int pendulum_size, int start_angle_1, int start_angle_2)
 {
     int pendulum_size_1 = (int)(pendulum_size * PENDULUM_LEN_FACTOR);
     int pendulum_size_2 = (int)(pendulum_size / PENDULUM_LEN_FACTOR);
+
     for (int i = 0; i < NUMBER_OF_ENTITIES; i++)
     {
+        pendulum_size_1 = pendulum_size_1 * 0.99;
+        pendulum_size_2 = pendulum_size_2 * 0.99;
+
         entities[i].p = (struct pendulum){
             PENDULUM_MASS_1, PENDULUM_MASS_2, // masses
             pendulum_size_1, pendulum_size_2,
-            ((170 - i * PENDULUM_DIFFERENCE) * 2 * PI / 360), 0,
-            ((120 - i * PENDULUM_DIFFERENCE) * 2 * PI / 360), 0,
+            ((start_angle_1 - i * PENDULUM_DIFFERENCE) * 2 * PI / 360), 0,
+            ((start_angle_2 - i * PENDULUM_DIFFERENCE) * 2 * PI / 360), 0,
         };
     }
 
@@ -252,7 +258,9 @@ int main ()
     //
     // struct trail trail;
     //
-    setup_pendulums(pendulum_size);
+    int rand_angle_1 = rand() % 20 + 170;
+    int rand_angle_2 = rand() % 20 + 170;
+    setup_pendulums(pendulum_size, rand_angle_1, rand_angle_2);
 
     SetTargetFPS(60);
 
