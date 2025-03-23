@@ -4,14 +4,12 @@
 #include "math.h"
 #include "string.h"
 #include <stdlib.h>
+#include <time.h>
 
 //------------------------------------------------------------------------------------
 // Program main entry point
 //------------------------------------------------------------------------------------
 //
-
-
-
 
 #define max(a,b) \
     ({ __typeof__ (a) _a = (a); \
@@ -79,7 +77,7 @@ void trail_draw(struct trail * trail)
         float alpha = (float)(i + 1) / trail->count; // Gradual fade effect
         // float segmentHue = fmodf(trail->hue + (float)i / trail->count, 1.0f); // Vary hue along trail
         float hue = trail->hue;
-        Color trailColor = Fade(ColorFromHue(hue), alpha * 0.5);
+        Color trailColor = Fade(ColorFromHue(hue), alpha * 0.2);
         DrawLineV(trail->position[i], trail->position[i + 1], trailColor);
         // DrawLineEx(trail->position[i], trail->position[i + 1], i * 0.1, trailColor);
     }
@@ -187,7 +185,7 @@ void pendulum_draw(struct pendulum *p)
 #define PENDULUM_MASS_1 10
 #define PENDULUM_MASS_2 10
 #define PENDULUM_LEN_FACTOR 1
-#define PENDULUM_DIFFERENCE 0.00001
+#define PENDULUM_DIFFERENCE 0.0001
 // #define PENDULUM_DIFFERENT_LENGTH
 
 struct entity {
@@ -218,8 +216,6 @@ void setup_pendulums(int pendulum_size, int start_angle_1, int start_angle_2)
         };
 
         // entities[i].t.hue = ((float)i - (NUMBER_OF_ENTITIES / 2)) / NUMBER_OF_ENTITIES;
-        // printf("Hue = %f\n", entities[i].t.hue);
-
         entities[i].t.hue = 0;
     }
 
@@ -249,16 +245,23 @@ void draw_pendulums(int screenWidth, int screenHeight)
 }
 
 
+// #define FULL_SCREEN
+
 int main ()
 {
-    // int screenWidth = 1600;
-    // int screenHeight = 1200;
+#ifdef FULL_SCREEN
     int screenWidth = GetMonitorWidth(GetCurrentMonitor());
     int screenHeight = GetMonitorHeight(GetCurrentMonitor());
+#else
+    int screenWidth = 1600;
+    int screenHeight = 900;
+#endif
 
+    // SetConfigFlags(FLAG_MSAA_4X_HINT); 
     InitWindow(screenWidth, screenHeight, "pendulum test");
-    // ToggleBorderlessWindowed();
+#ifdef FULL_SCREEN
     ToggleFullscreen();
+#endif
     HideCursor();
 
     screenWidth = GetScreenWidth();
@@ -266,23 +269,26 @@ int main ()
 
     const int pendulum_size = (int)(min(screenHeight, screenWidth) / 4.5);
 
-    // struct pendulum p = {
-    //     20, 20,
-    //     pendulum_size, pendulum_size,
-    //     (120 * 2 * PI / 360), 0,
-    //     (20 * 2 * PI / 360), 0,
-    // };
-    //
-    // struct trail trail;
-    //
+    srand(time(NULL));
     int rand_angle_1 = rand() % 20 + 170;
     int rand_angle_2 = rand() % 20 + 170;
     setup_pendulums(pendulum_size, rand_angle_1, rand_angle_2);
 
     SetTargetFPS(60);
 
+
+    time_t raw_timestamp;
+    struct tm current_time;
+    
+
     while (!WindowShouldClose())
     {
+
+        if(time(&raw_timestamp) < 0) {
+            break;
+        }
+
+        current_time = *localtime(&raw_timestamp);
 
         // Draw
         //----------------------------------------------------------------------------------
@@ -290,22 +296,9 @@ int main ()
             ClearBackground(BLACK);
 
             draw_pendulums(screenWidth, screenHeight);
-            // Vector2 center = {(int)(screenWidth / 2), (int)(screenHeight / 2)};
-            // int x1 = (int)(p.l1 * sin(p.theta1)) + center.x;
-            // int y1 = (int)(p.l1 * cos(p.theta1)) + center.y;
-            // Vector2 first = {x1, y1};
-            // int x2 = (int)(p.l2 * sin(p.theta2)) + first.x;
-            // int y2 = (int)(p.l2 * cos(p.theta2)) + first.y;
-            // Vector2 second = {x2, y2};
-            // UpdateTrail(&trail, second);
-            //
-            // pendulum_draw(&p);
-            // trail_draw(&trail);
-            // integrate(&p);
 
-            // DrawCircleV(GetMousePosition(), 4, WHITE);
-            // DrawTextEx(GetFontDefault(), TextFormat("[%i, %i]", GetMouseX(), GetMouseY()), 
-            //     Vector2Add(GetMousePosition(), (Vector2){ -44, -24 }), 20, 2, WHITE);
+            DrawTextEx(GetFontDefault(), TextFormat("%02i : %02i : %02i", current_time.tm_hour, current_time.tm_min, current_time.tm_sec), 
+                (Vector2){screenWidth - 400, screenHeight - 100}, 80, 2, Fade(WHITE, 0.8));
 
         EndDrawing();
     }
