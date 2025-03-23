@@ -217,8 +217,10 @@ void setup_pendulums(int pendulum_size, int start_angle_1, int start_angle_2)
             ((start_angle_2 - i * PENDULUM_DIFFERENCE) * 2 * PI / 360), 0,
         };
 
-        entities[i].t.hue = (i - (NUMBER_OF_ENTITIES / 2)) / NUMBER_OF_ENTITIES;
-        printf("Hue = %f\n", entities[i].t.hue);
+        // entities[i].t.hue = ((float)i - (NUMBER_OF_ENTITIES / 2)) / NUMBER_OF_ENTITIES;
+        // printf("Hue = %f\n", entities[i].t.hue);
+
+        entities[i].t.hue = 0;
     }
 
 }
@@ -249,10 +251,18 @@ void draw_pendulums(int screenWidth, int screenHeight)
 
 int main ()
 {
-    const int screenWidth = 1600;
-    const int screenHeight = 1200;
+    // int screenWidth = 1600;
+    // int screenHeight = 1200;
+    int screenWidth = GetMonitorWidth(GetCurrentMonitor());
+    int screenHeight = GetMonitorHeight(GetCurrentMonitor());
 
     InitWindow(screenWidth, screenHeight, "pendulum test");
+    // ToggleBorderlessWindowed();
+    ToggleFullscreen();
+    HideCursor();
+
+    screenWidth = GetScreenWidth();
+    screenHeight = GetScreenHeight();
 
     const int pendulum_size = (int)(min(screenHeight, screenWidth) / 4.5);
 
