@@ -71,7 +71,7 @@ Color ColorFromHue(float hue) {
 
 void trail_draw(struct trail * trail)
 {
-    trail->hue += 0.01f;
+    trail->hue += 0.001f;
     if (trail->hue > 1.0f) trail->hue -= 1.0f;
 
     // Draw the trail
@@ -79,7 +79,7 @@ void trail_draw(struct trail * trail)
         float alpha = (float)(i + 1) / trail->count; // Gradual fade effect
         // float segmentHue = fmodf(trail->hue + (float)i / trail->count, 1.0f); // Vary hue along trail
         float hue = trail->hue;
-        Color trailColor = Fade(ColorFromHue(hue), alpha);
+        Color trailColor = Fade(ColorFromHue(hue), alpha * 0.5);
         DrawLineV(trail->position[i], trail->position[i + 1], trailColor);
         // DrawLineEx(trail->position[i], trail->position[i + 1], i * 0.1, trailColor);
     }
@@ -217,7 +217,8 @@ void setup_pendulums(int pendulum_size, int start_angle_1, int start_angle_2)
             ((start_angle_2 - i * PENDULUM_DIFFERENCE) * 2 * PI / 360), 0,
         };
 
-        entities[i].t.hue = (2 * (i - (NUMBER_OF_ENTITIES / 2) / NUMBER_OF_ENTITIES));
+        entities[i].t.hue = (i - (NUMBER_OF_ENTITIES / 2)) / NUMBER_OF_ENTITIES;
+        printf("Hue = %f\n", entities[i].t.hue);
     }
 
 }
