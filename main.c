@@ -180,10 +180,11 @@ void pendulum_draw(struct pendulum *p)
 // Grahpics
 //-------------------------------------------------------
 
-#define NUMBER_OF_ENTITIES 1
+#define NUMBER_OF_ENTITIES 20
 #define PENDULUM_MASS_1 10
 #define PENDULUM_MASS_2 10
 #define PENDULUM_LEN_FACTOR 1
+#define PENDULUM_DIFFERENCE 0.1
 
 struct entity {
     struct pendulum p;
@@ -195,13 +196,15 @@ struct entity entities[NUMBER_OF_ENTITIES];
 
 void setup_pendulums(int pendulum_size)
 {
+    int pendulum_size_1 = (int)(pendulum_size * PENDULUM_LEN_FACTOR);
+    int pendulum_size_2 = (int)(pendulum_size / PENDULUM_LEN_FACTOR);
     for (int i = 0; i < NUMBER_OF_ENTITIES; i++)
     {
         entities[i].p = (struct pendulum){
-            20, 20, // masses
-            pendulum_size, pendulum_size,
-            ((120 - i) * 2 * PI / 360), 0,
-            ((20 - i) * 2 * PI / 360), 0,
+            PENDULUM_MASS_1, PENDULUM_MASS_2, // masses
+            pendulum_size_1, pendulum_size_2,
+            ((170 - i * PENDULUM_DIFFERENCE) * 2 * PI / 360), 0,
+            ((120 - i * PENDULUM_DIFFERENCE) * 2 * PI / 360), 0,
         };
     }
 
@@ -223,7 +226,7 @@ void draw_pendulums(int screenWidth, int screenHeight)
         Vector2 second = {x2, y2};
         UpdateTrail(t, second);
 
-        pendulum_draw(p);
+        // pendulum_draw(p);
         trail_draw(t);
         integrate(p);
     }
