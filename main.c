@@ -5,6 +5,8 @@
 #include "string.h"
 #include <stdlib.h>
 #include <time.h>
+#include<unistd.h>
+#include <stdio.h>
 
 //------------------------------------------------------------------------------------
 // Program main entry point
@@ -245,27 +247,36 @@ void draw_pendulums(int screenWidth, int screenHeight)
 }
 
 
-// #define FULL_SCREEN
+#define FULL_SCREEN
+
 
 int main ()
 {
+
 #ifdef FULL_SCREEN
-    int screenWidth = GetMonitorWidth(GetCurrentMonitor());
-    int screenHeight = GetMonitorHeight(GetCurrentMonitor());
+    int display = GetCurrentMonitor();
+    // int screenWidth = 1600;
+    // int screenHeight = 900;
+    int screenWidth = GetMonitorWidth(display);
+    int screenHeight = GetMonitorHeight(display);
+    SetTraceLogLevel(LOG_ERROR);
 #else
     int screenWidth = 1600;
     int screenHeight = 900;
 #endif
 
+
     // SetConfigFlags(FLAG_MSAA_4X_HINT); 
     InitWindow(screenWidth, screenHeight, "pendulum test");
-#ifdef FULL_SCREEN
-    ToggleFullscreen();
-#endif
     HideCursor();
 
+#ifdef FULL_SCREEN
+    screenWidth = GetMonitorWidth(display);
+    screenHeight = GetMonitorHeight(display);
+#else
     screenWidth = GetScreenWidth();
     screenHeight = GetScreenHeight();
+#endif
 
     const int pendulum_size = (int)(min(screenHeight, screenWidth) / 4.5);
 
@@ -276,9 +287,39 @@ int main ()
 
     SetTargetFPS(60);
 
+#ifdef FULL_SCREEN
+    ToggleFullscreen();
+    // ToggleBorderlessWindowed();
+#endif
+
 
     time_t raw_timestamp;
     struct tm current_time;
+
+    const char * font_file = "./assets/font.ttf";
+    // const char * font_file = "./assets/Instruction.otf";
+
+    // // Font f = LoadFont("./assets/font.ttf");
+    // // Loading file to memory
+    // int fileSize = 0;
+    // unsigned char *fileData = LoadFileData(font_file, &fileSize);
+    //
+    // // Default font generation from TTF font
+    // Font f = { 0 };
+    // f.baseSize = 16;
+    // f.glyphCount = 95;
+    //
+    // // Loading font data from memory data
+    // // Parameters > font size: 16, no glyphs array provided (0), glyphs count: 95 (autogenerate chars array)
+    // f.glyphs = LoadFontData(fileData, fileSize, 16, 0, 95, FONT_DEFAULT);
+
+
+    Font f = LoadFontEx(font_file, 80, 0, 250);
+
+    if(!IsFontValid(f)){
+        printf("Invallid font!\n");
+        return -1;
+    }
     
 
     while (!WindowShouldClose())
@@ -297,8 +338,11 @@ int main ()
 
             draw_pendulums(screenWidth, screenHeight);
 
-            DrawTextEx(GetFontDefault(), TextFormat("%02i : %02i : %02i", current_time.tm_hour, current_time.tm_min, current_time.tm_sec), 
-                (Vector2){screenWidth - 400, screenHeight - 100}, 80, 2, Fade(WHITE, 0.8));
+            DrawTextEx(f, TextFormat("%02i:%02i:%02i", current_time.tm_hour, current_time.tm_min, current_time.tm_sec), 
+                (Vector2){screenWidth - 400, screenHeight - 100}, 80, 1, Fade(WHITE, 1));
+
+            // DrawText(TextFormat("%02i : %02i : %02i", current_time.tm_hour, current_time.tm_min, current_time.tm_sec), 
+            //     screenWidth - 450, screenHeight - 100, 80, Fade(WHITE, 1));
 
         EndDrawing();
     }
