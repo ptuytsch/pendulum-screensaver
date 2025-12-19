@@ -1,10 +1,10 @@
 #include "raylib.h"
 #include "rlgl.h"
-#include "raymath.h"
 #include "math.h"
 #include "string.h"
 #include <stdlib.h>
 #include <time.h>
+#include <stdio.h>
 
 //------------------------------------------------------------------------------------
 // Program main entry point
@@ -245,27 +245,41 @@ void draw_pendulums(int screenWidth, int screenHeight)
 }
 
 
-// #define FULL_SCREEN
+#define FULL_SCREEN
 
 int main ()
 {
-#ifdef FULL_SCREEN
-    int screenWidth = GetMonitorWidth(GetCurrentMonitor());
-    int screenHeight = GetMonitorHeight(GetCurrentMonitor());
-#else
+
+
+// #ifdef FULL_SCREEN
+//     // int screenWidth = GetMonitorWidth(GetCurrentMonitor());
+//     // int screenHeight = GetMonitorHeight(GetCurrentMonitor());
+//     int screenWidth = GetScreenWidth();
+//     int screenHeight = GetScreenHeight();
+//     printf("Screen size: %d x %d\n", screenWidth, screenHeight);
+// #else
     int screenWidth = 1600;
     int screenHeight = 900;
-#endif
+// #endif
 
-    // SetConfigFlags(FLAG_MSAA_4X_HINT); 
+    SetConfigFlags(FLAG_MSAA_4X_HINT); 
     InitWindow(screenWidth, screenHeight, "pendulum test");
+
 #ifdef FULL_SCREEN
     ToggleFullscreen();
 #endif
+
     HideCursor();
 
-    screenWidth = GetScreenWidth();
-    screenHeight = GetScreenHeight();
+    // screenWidth = GetScreenWidth();
+    // screenHeight = GetScreenHeight();
+    screenWidth = GetMonitorWidth(GetCurrentMonitor());
+    screenHeight = GetMonitorHeight(GetCurrentMonitor());
+
+    SetWindowSize(screenWidth, screenHeight);
+
+    printf("Screen size: %d x %d\n", screenWidth, screenHeight);
+
 
     const int pendulum_size = (int)(min(screenHeight, screenWidth) / 4.5);
 
@@ -279,7 +293,6 @@ int main ()
 
     time_t raw_timestamp;
     struct tm current_time;
-    
 
     while (!WindowShouldClose())
     {
